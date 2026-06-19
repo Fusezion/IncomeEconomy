@@ -1,0 +1,21 @@
+[versions]
+kotlin = "2.4.0"
+
+paper-api = "1.21.11-R0.1-SNAPSHOT"
+minecraft = "1.21.11"
+
+excellenteconomy = "2.8.0"
+nightcore = "2.16.2"
+
+shadow = "9.4.2"
+run-task = "3.0.2"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
+excellenteconomy = { module = "su.nightexpress.excellenteconomy:ExcellentEconomy", version.ref = "excellenteconomy" }
+nightcore = { module = "su.nightexpress.nightcore:main", version.ref = "nightcore" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-task" }

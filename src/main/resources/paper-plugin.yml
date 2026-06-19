@@ -1,0 +1,16 @@
+name: IncomeEconomy
+description: $description
+version: '${version}'
+
+main: dev.lyric.income.economy.IncomeEconomy
+api-version: '1.21.11'
+load: POSTWORLD
+
+authors: [ Lyric/Fusezion ]
+website: https://github.com/Fusezion/IncomeEconomy
+
+dependencies:
+  server:
+    ExcellentEconomy:
+      load: BEFORE
+      required: true
