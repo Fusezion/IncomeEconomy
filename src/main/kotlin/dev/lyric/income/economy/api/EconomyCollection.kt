@@ -11,7 +11,7 @@ data class EconomyCollection(
 		val entryMap = compactEntries()
 		return entryMap.all { (providerKey, amount) ->
 			val (providerId, argument) = providerKey
-			val provider = ProviderRegistry.getProvider(providerId) ?: return@all false
+			val provider = EconomyAPI.getProvider(providerId) ?: return@all false
 			return@all provider.has(player, amount, argument)
 		}
 	}
@@ -19,7 +19,7 @@ data class EconomyCollection(
 	fun withdraw(player: Player) {
 		for ((providerKey, amount) in compactEntries()) {
 			val (providerId, argument) = providerKey
-			val provider = ProviderRegistry.getProvider(providerId) ?: continue
+			val provider = EconomyAPI.getProvider(providerId) ?: continue
 			provider.withdraw(player, amount, argument)
 		}
 	}
@@ -27,21 +27,36 @@ data class EconomyCollection(
 	fun deposit(player: Player) {
 		for ((providerKey, amount) in compactEntries()) {
 			val (providerId, argument) = providerKey
-			val provider = ProviderRegistry.getProvider(providerId) ?: continue
+			val provider = EconomyAPI.getProvider(providerId) ?: continue
 			provider.deposit(player, amount, argument)
 		}
 	}
 
-	fun format(): String {
+	/**
+	 * Returns a merged formatted output of the economy entries contained.
+	 * @param formatFunc The format the formatted strings are connected with.
+	 */
+	fun format(formatFunc: (String, String) -> String): String {
 		val collection = compactEntries().mapNotNull { (providerKey, amount) ->
 			val (providerId, argument) = providerKey
-			val provider = ProviderRegistry.getProvider(providerId) ?: return@mapNotNull null
+			val provider = EconomyAPI.getProvider(providerId) ?: return@mapNotNull null
 			if (argument != null && !provider.validateArgument(argument)) return@mapNotNull null
 			return@mapNotNull provider.formatCurrency(amount, argument)
 		}
-		return collection.reduce { acc, string -> "$acc $string" }
+		return collection.reduceOrNull(formatFunc) ?: ""
 	}
 
+	/**
+	 * Returns a merged formatted output of the economy entries contained.
+	 * By default, the entries are connected by a space between each.
+	 */
+	fun format(): String {
+		return format { acc, string -> "$acc $string" }
+	}
+
+	/**
+	 * Merges and compacts any entries of the same key together
+	 */
 	private fun compactEntries(): Map<ProviderKey, Double> {
 		val entryMap = mutableMapOf<ProviderKey, Double>()
 		for ((providerKey, amount) in entries) {
