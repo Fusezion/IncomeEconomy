@@ -1,3 +1,16 @@
-# Project exclude paths
+/dependency-reduced-pom.xml
+/.idea/
+/IncomeEconomy.iml
+
+# Compiled class file
+*.class
+
 /.gradle/
+/.settings/
+.project
+.classpath
 /build/
+/bin/
+/target/
+src/.DS_Store
+*.DS_Store
