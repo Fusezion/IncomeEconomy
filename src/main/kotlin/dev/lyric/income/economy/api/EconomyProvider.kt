@@ -1,7 +1,6 @@
-package dev.lyric.income.economy
+package dev.lyric.income.economy.api
 
 import org.bukkit.entity.Player
-import java.text.NumberFormat
 
 interface EconomyProvider {
 
@@ -13,7 +12,7 @@ interface EconomyProvider {
 
 	val displayName: String
 
-	fun formatCurrency(amount: Double, argument: String?, style: NumberFormat.Style): String?
+	fun formatCurrency(amount: Double, argument: String?): String?
 
 	fun withdraw(player: Player, amount: Double, argument: String?)
 

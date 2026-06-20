@@ -1,10 +1,10 @@
-package dev.lyric.income.economy
+package dev.lyric.income.economy.provider
 
+import dev.lyric.income.economy.api.EconomyProvider
 import org.bukkit.entity.Player
 import su.nightexpress.excellenteconomy.api.ExcellentEconomyAPI
 import su.nightexpress.excellenteconomy.api.currency.operation.NotificationTarget
 import su.nightexpress.excellenteconomy.api.currency.operation.OperationContext
-import java.text.NumberFormat
 
 class ExcellentEconomyProvider(
 	private val economyAPI: ExcellentEconomyAPI
@@ -18,23 +18,20 @@ class ExcellentEconomyProvider(
 
 	override val displayName: String = "ExcellentEconomy"
 
-	override fun formatCurrency(amount: Double, argument: String?, style: NumberFormat.Style): String? {
+	override fun formatCurrency(amount: Double, argument: String?): String? {
 		if (argument == null || !validateArgument(argument)) return null
 		val currency = economyAPI.getCurrency(argument)!!
-		return when (style) {
-			NumberFormat.Style.LONG -> currency.format(amount)
-			NumberFormat.Style.SHORT -> currency.formatCompact(amount)
-		}
+		return currency.format(amount)
 	}
 
 	override fun withdraw(player: Player, amount: Double, argument: String?) {
 		if (argument == null || !validateArgument(argument)) return
-		economyAPI.withdrawAsync(player.uniqueId, argument, amount, context)
+		economyAPI.withdraw(player, argument, amount, context)
 	}
 
 	override fun deposit(player: Player, amount: Double, argument: String?) {
 		if (argument == null || !validateArgument(argument)) return
-		economyAPI.depositAsync(player.uniqueId, argument, amount, context)
+		economyAPI.deposit(player, argument, amount, context)
 	}
 
 	override fun has(player: Player, amount: Double, argument: String?): Boolean {

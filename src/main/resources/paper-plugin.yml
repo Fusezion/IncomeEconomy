@@ -13,4 +13,4 @@ dependencies:
   server:
     ExcellentEconomy:
       load: BEFORE
-      required: true
+      required: false
