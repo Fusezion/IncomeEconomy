@@ -8,7 +8,7 @@ data class EconomyCollection(
 ) {
 
 	fun has(player: Player): Boolean {
-		val entryMap = compactEntries()
+		val entryMap = getCompactedEntries()
 		return entryMap.all { (providerKey, amount) ->
 			val (providerId, argument) = providerKey
 			val provider = EconomyAPI.getProvider(providerId) ?: return@all false
@@ -17,7 +17,7 @@ data class EconomyCollection(
 	}
 
 	fun withdraw(player: Player) {
-		for ((providerKey, amount) in compactEntries()) {
+		for ((providerKey, amount) in getCompactedEntries()) {
 			val (providerId, argument) = providerKey
 			val provider = EconomyAPI.getProvider(providerId) ?: continue
 			provider.withdraw(player, amount, argument)
@@ -25,7 +25,7 @@ data class EconomyCollection(
 	}
 
 	fun deposit(player: Player) {
-		for ((providerKey, amount) in compactEntries()) {
+		for ((providerKey, amount) in getCompactedEntries()) {
 			val (providerId, argument) = providerKey
 			val provider = EconomyAPI.getProvider(providerId) ?: continue
 			provider.deposit(player, amount, argument)
@@ -37,7 +37,7 @@ data class EconomyCollection(
 	 * @param formatFunc The format the formatted strings are connected with.
 	 */
 	fun format(formatFunc: (String, String) -> String): String {
-		val collection = compactEntries().mapNotNull { (providerKey, amount) ->
+		val collection = getCompactedEntries().mapNotNull { (providerKey, amount) ->
 			val (providerId, argument) = providerKey
 			val provider = EconomyAPI.getProvider(providerId) ?: return@mapNotNull null
 			if (argument != null && !provider.validateArgument(argument)) return@mapNotNull null
@@ -57,7 +57,7 @@ data class EconomyCollection(
 	/**
 	 * Merges and compacts any entries of the same key together
 	 */
-	private fun compactEntries(): Map<ProviderKey, Double> {
+	fun getCompactedEntries(): Map<ProviderKey, Double> {
 		val entryMap = mutableMapOf<ProviderKey, Double>()
 		for ((providerKey, amount) in entries) {
 			entryMap.merge(providerKey, amount, Double::plus)
