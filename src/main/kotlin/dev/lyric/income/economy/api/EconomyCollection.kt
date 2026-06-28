@@ -5,7 +5,7 @@ import kotlin.collections.iterator
 
 data class EconomyCollection(
 	val entries: List<EconomyEntry>
-) {
+): Iterable<EconomyEntry> {
 
 	fun has(player: Player): Boolean {
 		val entryMap = getCompactedEntries()
@@ -63,6 +63,10 @@ data class EconomyCollection(
 			entryMap.merge(providerKey, amount, Double::plus)
 		}
 		return entryMap
+	}
+
+	override fun iterator(): Iterator<EconomyEntry> {
+		return entries.iterator()
 	}
 
 }
