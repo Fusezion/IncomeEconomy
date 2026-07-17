@@ -34,6 +34,19 @@ class ExcellentEconomyProvider(
 		economyAPI.deposit(player, argument, amount, context)
 	}
 
+	override fun get(player: Player, argument: String?): Double? {
+		if (argument == null || !validateArgument(argument)) return null
+		val amount = economyAPI.getBalance(player, argument)
+		return amount
+	}
+
+	override fun difference(player: Player, amount: Double, argument: String?): Double? {
+		if (argument == null || !validateArgument(argument)) return null
+		val playerAmount = get(player, argument) ?: return null
+		val difference = amount - playerAmount
+		return if (difference <= 0) null else difference
+	}
+
 	override fun has(player: Player, amount: Double, argument: String?): Boolean {
 		if (argument == null || !validateArgument(argument)) return false
 		return economyAPI.getBalance(player, argument) >= amount

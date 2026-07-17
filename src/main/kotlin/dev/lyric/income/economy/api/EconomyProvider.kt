@@ -18,6 +18,10 @@ interface EconomyProvider {
 
 	fun deposit(player: Player, amount: Double, argument: String?)
 
+	fun get(player: Player, argument: String?): Double?
+
+	fun difference(player: Player, amount: Double, argument: String?): Double?
+
 	fun has(player: Player, amount: Double, argument: String?): Boolean
 
 	fun argumentDisplayName(argument: String): String
