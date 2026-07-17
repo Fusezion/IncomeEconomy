@@ -28,7 +28,7 @@ data class EconomyCollection(
 		entries.forEach { entry -> entry.modify(transformer) }
 	}
 
-	fun modify(transformer: (EconomyEntry) -> Unit) {
+	fun modifyByEntry(transformer: (EconomyEntry) -> Unit) {
 		entries.forEach(transformer)
 	}
 
