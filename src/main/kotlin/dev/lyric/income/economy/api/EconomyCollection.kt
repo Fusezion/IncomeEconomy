@@ -1,54 +1,48 @@
 package dev.lyric.income.economy.api
 
 import org.bukkit.entity.Player
-import kotlin.collections.iterator
 
 data class EconomyCollection(
 	val entries: List<EconomyEntry>
 ): Iterable<EconomyEntry> {
 
 	fun has(player: Player): Boolean {
-		val entryMap = getCompactedEntries()
-		return entryMap.all { (providerKey, amount) ->
-			val (providerId, argument) = providerKey
-			val provider = EconomyAPI.getProvider(providerId) ?: return@all false
-			return@all provider.has(player, amount, argument)
-		}
+		return getCompactedCollection().all { it.has(player) }
 	}
 
 	fun withdraw(player: Player) {
-		for ((providerKey, amount) in getCompactedEntries()) {
-			val (providerId, argument) = providerKey
-			val provider = EconomyAPI.getProvider(providerId) ?: continue
-			provider.withdraw(player, amount, argument)
-		}
+		getCompactedCollection().forEach { it.withdraw(player) }
 	}
 
 	fun deposit(player: Player) {
-		for ((providerKey, amount) in getCompactedEntries()) {
-			val (providerId, argument) = providerKey
-			val provider = EconomyAPI.getProvider(providerId) ?: continue
-			provider.deposit(player, amount, argument)
-		}
+		getCompactedCollection().forEach { it.deposit(player) }
+	}
+
+	fun remaining(player: Player): EconomyCollection? {
+		val remaining = getCompactedCollection().mapNotNull { it.remaining(player) }
+		if (remaining.isEmpty()) return null
+		return EconomyCollection(remaining)
+	}
+
+	fun modify(transformer: (Double) -> Double) {
+		entries.forEach { entry -> entry.modify(transformer) }
+	}
+
+	fun modify(transformer: (EconomyEntry) -> Unit) {
+		entries.forEach(transformer)
 	}
 
 	/**
 	 * Returns a merged formatted output of the economy entries contained.
-	 * @param formatFunc The format the formatted strings are connected with.
+	 * @param joiner The format the formatted strings are joined with.
 	 */
-	fun format(formatFunc: (String, String) -> String): String {
-		val collection = getCompactedEntries().mapNotNull { (providerKey, amount) ->
-			val (providerId, argument) = providerKey
-			val provider = EconomyAPI.getProvider(providerId) ?: return@mapNotNull null
-			if (argument != null && !provider.validateArgument(argument)) return@mapNotNull null
-			return@mapNotNull provider.formatCurrency(amount, argument)
-		}
-		return collection.reduceOrNull(formatFunc) ?: ""
+	fun format(joiner: (String, String) -> String): String {
+		return getCompactedCollection().mapNotNull { it.format() }.reduceOrNull(joiner) ?: ""
 	}
 
 	/**
 	 * Returns a merged formatted output of the economy entries contained.
-	 * By default, the entries are connected by a space between each.
+	 * By default, the entries are joined by a space between each.
 	 */
 	fun format(): String {
 		return format { acc, string -> "$acc $string" }
@@ -65,8 +59,17 @@ data class EconomyCollection(
 		return entryMap
 	}
 
+	fun getCompactedCollection(): EconomyCollection {
+		val entries = getCompactedEntries().map { (key, amount) -> EconomyEntry(key, amount) }
+		return EconomyCollection(entries)
+	}
+
 	override fun iterator(): Iterator<EconomyEntry> {
 		return entries.iterator()
+	}
+
+	fun clone() : EconomyCollection {
+		return EconomyCollection(this.entries.map(EconomyEntry::copy))
 	}
 
 }
