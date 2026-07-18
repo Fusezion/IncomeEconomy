@@ -1,5 +1,7 @@
 package dev.lyric.income.economy.api
 
+import dev.lyric.income.economy.util.Consumer
+import dev.lyric.income.economy.util.Transformer
 import org.bukkit.entity.Player
 
 data class EconomyCollection(
@@ -24,12 +26,12 @@ data class EconomyCollection(
 		return EconomyCollection(remaining)
 	}
 
-	fun modify(transformer: (Double) -> Double) {
+	fun modify(transformer: Transformer<Double, Double>) {
 		entries.forEach { entry -> entry.modify(transformer) }
 	}
 
-	fun modifyByEntry(transformer: (EconomyEntry) -> Unit) {
-		entries.forEach(transformer)
+	fun modifyByEntry(transformer: Consumer<EconomyEntry>) {
+		entries.forEach { transformer.accept(it) }
 	}
 
 	/**

@@ -1,5 +1,6 @@
 package dev.lyric.income.economy.api
 
+import dev.lyric.income.economy.util.Transformer
 import org.bukkit.entity.Player
 
 data class EconomyEntry(
@@ -7,8 +8,8 @@ data class EconomyEntry(
 	var amount: Double
 ) {
 
-	fun modify(transformer: (Double) -> Double) {
-		amount = transformer(amount)
+	fun modify(transformer: Transformer<Double, Double>) {
+		amount = transformer.transform(amount)
 	}
 
 	fun has(player: Player): Boolean {
